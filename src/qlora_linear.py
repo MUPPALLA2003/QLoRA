@@ -23,7 +23,7 @@ class QLoRALinearLayer(bnn.Linear4bit,LoRABaseLayer):
         self.lora_A = nn.Parameter(torch.zeros(in_features,rank))
         self.lora_B = nn.Parameter(torch.zeros(rank,out_features))
 
-        self._initialize_weights(self.lora_A)
+        self._initialize_weights(self.lora_A.T)
 
     def _initialize_weights(self,layer:nn.Parameter) -> None:
 
@@ -33,7 +33,7 @@ class QLoRALinearLayer(bnn.Linear4bit,LoRABaseLayer):
 
         if self.quant_state is not None:
 
-            weight = bnb.functional.dequantize_4bit(self.weight.data.clone(), self.quant_state)
+            weight = bnb.functional.dequantize_4bit(self.weight.data.clone(),self.quant_state)
 
         else:
 
