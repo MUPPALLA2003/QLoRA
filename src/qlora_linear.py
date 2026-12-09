@@ -23,11 +23,12 @@ class QLoRALinearLayer(bnn.Linear4bit,LoRABaseLayer):
         self.lora_A = nn.Parameter(torch.zeros(in_features,rank))
         self.lora_B = nn.Parameter(torch.zeros(rank,out_features))
 
-        self._initialize_weights(self.lora_A.T)
+        self._initialize_weights(self.lora_A.T,self.lora_B)
 
-    def _initialize_weights(self,layer:nn.Parameter) -> None:
+    def _initialize_weights(self,layer_A:nn.Parameter,layer_B:nn.Parameter) -> None:
 
-        nn.init.kaiming_uniform_(layer,a = math.sqrt(5))
+        nn.init.kaiming_uniform_(layer_A,a = math.sqrt(5))
+        nn.init.zeros_(layer_B)
         
     def _merge_weights(self):
 

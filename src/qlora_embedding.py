@@ -17,11 +17,12 @@ class QLoRAEmbedding(nn.Embedding,LoRABaseLayer):
         self.lora_A = nn.Parameter(torch.zeros(num_embeddings,rank,device=self.weight.device,dtype=self.weight.dtype))
         self.lora_B = nn.Parameter(torch.zeros(rank,embedding_dim,device=self.weight.device,dtype=self.weight.dtype))
 
-        self._initialize_weights(self.lora_A)
+        self._initialize_weights(self.lora_A,self.lora_B)
 
-    def _initialize_weights(self,layer: nn.Parameter) -> None:
+    def _initialize_weights(self,layer_A: nn.Parameter,layer_B:nn.Parameter) -> None:
 
-        nn.init.kaiming_uniform_(layer,a=math.sqrt(5))
+        nn.init.normal_(layer_B)
+        nn.init.zeros_(layer_A)
 
     def _merge_weights(self) -> nn.Embedding:
 
