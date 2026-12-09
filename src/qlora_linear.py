@@ -58,7 +58,7 @@ class QLoRALinearLayer(bnn.Linear4bit,LoRABaseLayer):
         
         orig_layer_out = bnn.Linear4bit.forward(self,x)
         lora_mult = (self.lora_A @ self.lora_B) * self.scaling
-        low_rank_out = self.lora_dropout(x) @ lora_mult
+        low_rank_out = self.lora_drop(x) @ lora_mult
         output = orig_layer_out + low_rank_out
         
         return output

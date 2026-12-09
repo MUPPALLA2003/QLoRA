@@ -8,7 +8,7 @@ import math
 
 class QLoRAConv2d(bnn.Linear4bit,LoRABaseLayer):
 
-    def __init__(self,in_channels,out_channels,kernel_size,stride,padding,bias,rank,lora_alpha,lora_dropout,use_rslora,**kwargs):
+    def __init__(self,in_channels,out_channels,kernel_size,stride,padding,bias,rank,lora_alpha,lora_p,use_rslora,**kwargs):
         
         self.in_channels = in_channels
         self.out_channels = out_channels
@@ -17,7 +17,7 @@ class QLoRAConv2d(bnn.Linear4bit,LoRABaseLayer):
         self.padding = (padding,padding) if isinstance(padding,int) else padding    
 
         bnn.Linear4bit.__init__(self,input_features=(self.kernel_size[0] * self.kernel_size[1] * self.in_channels),output_features=self.out_channels,bias=bias,**kwargs)
-        LoRABaseLayer.__init__(self,rank=rank,lora_alpha=lora_alpha,lora_dropout=lora_dropout,use_rslora=use_rslora)
+        LoRABaseLayer.__init__(self,rank=rank,lora_alpha=lora_alpha,lora_p=lora_p,use_rslora=use_rslora)
         
         assert rank > 0, "Rank must always be positive"
 
@@ -89,7 +89,7 @@ class QLoRAConv2d(bnn.Linear4bit,LoRABaseLayer):
                                       padding=self.padding)
 
         lora_rank_A_output = lora_rank_A_output.permute(0,2,3,1)
-        low_rank_output = (self.lora_dropout(lora_rank_A_output) @ self.lora_B) * self.scaling
+        low_rank_output = (self.lora_drop(lora_rank_A_output) @ self.lora_B) * self.scaling
         low_rank_output = low_rank_output.permute(0,3,1,2)
         output = quant_out + low_rank_output
 
