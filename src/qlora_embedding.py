@@ -60,7 +60,11 @@ class QLoRAEmbedding(nn.Embedding,LoRABaseLayer):
         low_rank_A_output = F.embedding(
             input=x,
             weight=self.lora_A,
-            padding_idx=self.padding_idx
+            padding_idx=self.padding_idx,
+            max_norm=self.max_norm,
+            norm_type=self.norm_type,
+            scale_grad_by_freq=self.scale_grad_by_freq,
+            sparse=self.sparse
         )
 
         low_rank_output = (low_rank_A_output @ self.lora_B) * self.scaling

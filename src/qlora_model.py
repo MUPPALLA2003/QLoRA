@@ -8,7 +8,7 @@ from safetensors.torch import save_file
 
 class QLoRAModel(nn.Module):
 
-    def __init__(self,model:nn.Module,rank:int,lora_alpha:int,lora_p:float,use_rslora:bool,target_modules:List[str] | str,exclude_modules:List[str] | str,bias:Literal["none","all","lora_only"]) -> None:
+    def __init__(self,model:nn.Module,rank:int,lora_alpha:int,lora_p:float,use_rslora:bool,target_modules:List[str] | str,exclude_modules:List[str] | str,bias:Literal["none","all","lora_only"],quant_type:str="nf4",double_quant:bool=True,compute_dtype:torch.dtype=None) -> None:
 
         super().__init__()
 
@@ -20,6 +20,7 @@ class QLoRAModel(nn.Module):
         self.target_modules = target_modules
         self.exclude_modules = exclude_modules
         self.bias = bias
+        self.quant_kwargs = dict(quant_type=quant_type,compress_statistics=double_quant,compute_dtype=compute_dtype)
 
         if self.target_modules is None:
 
@@ -105,7 +106,8 @@ class QLoRAModel(nn.Module):
                                                 rank = self.rank,
                                                 lora_alpha=self.lora_alpha,
                                                 lora_p=self.lora_p,
-                                                use_rslora=self.use_rslora)
+                                                use_rslora=self.use_rslora,
+                                                **self.quant_kwargs)
 
                     new_layer._load_pretrained_weights(child.state_dict())
                     setattr(module,name,new_layer)
@@ -121,7 +123,8 @@ class QLoRAModel(nn.Module):
                                            rank=self.rank, 
                                            lora_alpha=self.lora_alpha, 
                                            lora_p=self.lora_p, 
-                                           use_rslora=self.use_rslora)
+                                           use_rslora=self.use_rslora,
+                                           **self.quant_kwargs)
                     
                     new_layer._load_pretrained_weights(child.state_dict())
                     setattr(module,name,new_layer)
@@ -133,7 +136,12 @@ class QLoRAModel(nn.Module):
                                               rank=self.rank, 
                                               lora_alpha=self.lora_alpha, 
                                               lora_p=self.lora_p, 
-                                              use_rslora=self.use_rslora)
+                                              use_rslora=self.use_rslora,
+                                              padding_idx=child.padding_idx,
+                                              max_norm=child.max_norm,
+                                              norm_type=child.norm_type,
+                                              scale_grad_by_freq=child.scale_grad_by_freq,
+                                              sparse=child.sparse)
                     
                     new_layer._load_pretrained_weights(child.state_dict())
                     setattr(module,name,new_layer)
