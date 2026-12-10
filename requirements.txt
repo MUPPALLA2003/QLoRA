@@ -7,3 +7,5 @@ tqdm>=4.66
 pyyaml>=6.0
 wandb>=0.17
 bitsandbytes==0.50.2
+torchmetrics
+accelerate

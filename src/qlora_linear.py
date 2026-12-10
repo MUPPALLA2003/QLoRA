@@ -46,9 +46,9 @@ class QLoRALinearLayer(bnn.Linear4bit,LoRABaseLayer):
 
         if self.bias is not None:
 
-            state_dict["bias"] = self.bias
+            state_dict["bias"] = self.bias.data
 
-        merged_linear = nn.Linear(self.in_features,self.out_features,bias=True if self.bias is not None else False)
+        merged_linear = nn.Linear(self.in_features,self.out_features,bias=True if self.bias is not None else False,device=merged_weight.device,dtype=merged_weight.dtype)
         
         merged_linear.load_state_dict(state_dict)
 

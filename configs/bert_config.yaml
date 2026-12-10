@@ -1,0 +1,44 @@
+experiment_name: QLoRATextClassifier
+wandb_run_name: bert_qlora_classifier
+working_directory: work_dir
+seed: 42
+deterministic: true
+epochs: 3
+batch_size: 16
+learning_rate: 3.0e-5          
+weight_decay: 0.001
+warmup_steps: 100
+max_grad_norm: 1.0
+num_workers: 0
+gradient_checkpointing: true
+mixed_precision: fp16          
+hf_dataset: stanfordnlp/imdb
+hf_model_name: bert-base-uncased
+max_length: 512
+resume: false                  
+
+
+log_every: 20                  
+eval_every: 200                
+eval_subset_size: 2000         
+eval_merged: true              
+
+log_wandb: true
+wandb_mode: online             # online | offline | disabled
+use_torch_profiler: false
+use_nsight: false
+nsight_start_step: 10
+nsight_end_step: 20
+
+
+optimizer: paged_adamw_32bit   # adamw | paged_adamw_32bit | paged_adamw_8bit
+bnb_quant_type: nf4            # nf4 | fp4
+bnb_double_quant: true
+bnb_compute_dtype: float16     # float16 | bfloat16 | float32
+target_modules: [query,key,value,dense,word_embeddings]
+exclude_modules: [classifier]
+rank: 8
+lora_alpha: 8
+use_rslora: true
+bias: lora_only                # none | all | lora_only
+lora_p: 0.1

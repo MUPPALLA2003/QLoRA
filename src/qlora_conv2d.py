@@ -34,7 +34,7 @@ class QLoRAConv2d(bnn.Linear4bit,LoRABaseLayer):
     def _initialize_weights(self,layer_A:nn.Parameter,layer_B:nn.Parameter):
 
         nn.init.kaiming_uniform_(layer_A,a=math.sqrt(5))
-        nn.init.zeros_(layer_B)    
+        nn.init.zeros_(layer_B)        
 
     def _merge_weights(self):
 
@@ -55,7 +55,7 @@ class QLoRAConv2d(bnn.Linear4bit,LoRABaseLayer):
 
         if self.bias is not None:
 
-            state_dict["bias"] = self.bias
+            state_dict["bias"] = self.bias.data
 
         merged_conv = nn.Conv2d(self.in_channels,                   
                                 self.out_channels,                                
