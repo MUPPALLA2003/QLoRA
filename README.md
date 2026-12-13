@@ -62,8 +62,8 @@ cd QLoRA
 pip install -r requirements.txt
 Train
 bash
-# TODO: replace with your actual entry point and config name
-python -m training.train --config configs/<your_config>.yaml
+
+python -m training.train --config configs/bert_config.yaml
 Run tests
 bash
 pytest tests/
